@@ -28,6 +28,30 @@
       "created_at": "2026-12-04T12:26:11.661Z",
       "sender": "macOS",
       "is_cancelled": false
+    },
+    {
+      "id": "3c5399fc-05ad-4335-871e-d70e9d3d6130",
+      "role": "user",
+      "content": "តើអ្នកស្គាល់ខ្ញុំទេ?",
+      "status": "pending",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": null,
+      "created_at": "2026-12-04T12:26:32.321Z",
+      "sender": "ios",
+      "is_cancelled": false
+    },
+    {
+      "id": "91e09c00-57ce-4047-ad45-705a2d9c02f6",
+      "role": "agent",
+      "content": "ទេ ខ្ញុំមិនទាន់ស្គាល់អ្នកនៅឡើយទេ ព្រោះខ្ញុំមិនមានព័ត៌មានផ្ទាល់ខ្លួនរបស់អ្នក ហើយការសន្ទនានេះក៏ទើបតែចាប់ផ្តើមដែរ (ក្នុង workspace បច្ចុប្បន្នក៏មិនទាន់មានឯកសារគម្រោងនៅឡើយទេ)។\n\nប្រសិនបើអ្នកចង់ណែនាំខ្លួន ឬប្រាប់ខ្ញុំអំពីគម្រោងដែលអ្នកចង់ធ្វើ សូមប្រាប់មកចុះ!",
+      "status": "completed",
+      "model": "gemini-4-hydrogen-high",
+      "client_type": "gemini-bridge",
+      "parent_message_id": "3c5399fc-05ad-4335-871e-d70e9d3d6130",
+      "created_at": "2026-12-04T12:26:40.383Z",
+      "sender": "macOS",
+      "is_cancelled": false
     }
   ]
 }
