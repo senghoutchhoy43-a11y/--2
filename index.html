@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ប្រព័ន្ធ AI របាយការណ៍តេស្តបេតុង (Concrete Lab AI Reporter)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <div class="brand-badge">WH2 LAB AI</div>
+        <div>
+          <h1>ប្រព័ន្ធ AI ស្រង់ទិន្នន័យក្តារខៀន &amp; របាយការណ៍តេស្តបេតុង</h1>
+          <p>ស្កេនក្តារខៀនអក្សរខ្មែរ • ផ្គូផ្គងសមាមាត្រ Excel Telegram • Auto-Merge Cell • របាយការណ៍ប្រចាំថ្ងៃ សប្តាហ៍ និងខែ</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="pill" id="pillBranch">សាខា: បាត់ដំបង (WH2)</span>
+        <span class="pill ok" id="pillCount">0 ករណីតេស្ត</span>
+        <span class="pill warn" id="pillApiStatus">Demo / មិនទាន់ភ្ជាប់ API Key</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="scan">1. ស្កេនក្តារខៀន (3 AI Agents)</button>
+      <button class="tab-btn" data-tab="daily">2. របាយការណ៍ប្រចាំថ្ងៃ (ទម្រង់ Excel ដើម)</button>
+      <button class="tab-btn" data-tab="management">3. របាយការណ៍សប្តាហ៍ &amp; ខែ (គណៈគ្រប់គ្រង)</button>
+      <button class="tab-btn" data-tab="settings">4. Telegram Excel, សមាមាត្រ &amp; កូដ API</button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- TAB 1: SCAN WHITEBOARD & 3-AGENT AI PIPELINE -->
+    <section id="tab-scan" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>បង្ហោះរូបភាពក្តារខៀន (Whiteboard Upload)</span>
+            <button type="button" class="btn btn-sm btn-warning" id="btnLoadSampleWhiteboard">សាកល្បងរូបក្តារខៀនគំរូ</button>
+          </div>
+
+          <div class="upload-zone" id="whiteboardDropZone">
+            <input type="file" id="whiteboardFileInput" accept="image/*" hidden />
+            <div style="font-weight:700; font-size:14px;">ចុចទីនេះ ឬទាញរូបភាពក្តារខៀនមកដាក់</div>
+            <div style="font-size:12px; color:#64748b; margin-top:4px;">គាំទ្រ JPG, PNG, WEBP ពីទូរស័ព្ទ ឬ Telegram</div>
+          </div>
+
+          <div class="preview-box" id="whiteboardPreviewBox" style="display:none;">
+            <img id="whiteboardPreviewImg" alt="Whiteboard Preview" />
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnRunAiPipeline" style="flex:1;">
+              ដំណើរការ AI ទាំង ៣ ជំហាន (Extract &amp; Auto-Fill)
+            </button>
+          </div>
+
+          <div class="pipeline-steps">
+            <div class="agent-step" id="agentStep1">
+              <div class="agent-step-head">
+                <span>AI Agent 1: Vision OCR (អានអក្សរខ្មែរ &amp; តួលេខក្តារខៀន)</span>
+                <span id="agentStatus1">រង់ចាំ</span>
+              </div>
+              <div class="agent-log" id="agentLog1">ត្រៀមចាប់យក ឈ្មោះអតិថិជន, ទីផ្សារ, ទីតាំង, ប្រភេទសំណង់, Load KN និង MPa</div>
+            </div>
+
+            <div class="agent-step" id="agentStep2">
+              <div class="agent-step-head">
+                <span>AI Agent 2: Mix Ratio &amp; QA (ផ្គូផ្គង Telegram Excel &amp; គណនា %)</span>
+                <span id="agentStatus2">រង់ចាំ</span>
+              </div>
+              <div class="agent-log" id="agentLog2">ផ្គូផ្គងសមាមាត្រ 1m³ តាមថ្នាក់កម្លាំង និងផ្ទៀងផ្ទាត់មធ្យមភាគ</div>
+            </div>
+
+            <div class="agent-step" id="agentStep3">
+              <div class="agent-step-head">
+                <span>AI Agent 3: Auto-Merge Formatter (រៀបចំទម្រង់ Excel ដើម)</span>
+                <span id="agentStatus3">រង់ចាំ</span>
+              </div>
+              <div class="agent-log" id="agentLog3">កំណត់ Auto-Merge Cell ស្វ័យប្រវត្តិសម្រាប់ដុំតេស្តច្រើន</div>
+            </div>
+          </div>
+          <div id="scanWarnings"></div>
+        </div>
+
+        <!-- RIGHT: REVIEW & EDIT EXTRACTED RECORD -->
+        <div class="card">
+          <div class="card-title">
+            <span>ទិន្នន័យស្រង់បាន (ត្រួតពិនិត្យ &amp; កែសម្រួលមុនបញ្ចូល Excel)</span>
+            <button type="button" class="btn btn-sm" id="btnResetEntryForm">សម្អាតទម្រង់</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field"><label>ល.រ (No)</label><input id="fNo" placeholder="10" /></div>
+            <div class="field"><label>ថ្ងៃរបាយការណ៍ (Report Date)</label><input type="date" id="fReportDate" /></div>
+            <div class="field"><label>ថ្ងៃចាក់ (Casting Date)</label><input id="fCastingDate" placeholder="25.11.26" /></div>
+            <div class="field"><label>ឈ្មោះអតិថិជន</label><input id="fCustomer" placeholder="កែស៊ីនួន" /></div>
+            <div class="field"><label>លេខកូដឡាបូ (Lab Code)</label><input id="fLabCode" placeholder="886 ឬ 026/00" /></div>
+            <div class="field"><label>ឈ្មោះទីផ្សារ</label><input id="fSalesperson" placeholder="ឆយ សេងហួត" /></div>
+            <div class="field"><label>ទីតាំងចាក់</label><input id="fLocation" placeholder="ដំណាក់ហ្លួង" /></div>
+            <div class="field"><label>ប្រភេទសំណង់</label><input id="fProjectType" placeholder="មន្ទីរពេទ្យកែស៊ីនួន" /></div>
+            <div class="field"><label>ប្រភេទការងារ</label><input id="fWorkType" placeholder="ជើងតាង" /></div>
+            <div class="field"><label>ស្លាំ (Cm)</label><input id="fSlump" placeholder="18" /></div>
+            <div class="field"><label>ថ្នាក់កម្លាំង/កម្លាំង Mpa</label><input id="fStrengthGrade" placeholder="CY35" /></div>
+            <div class="field"><label>អាយុកាល (ថ្ងៃ)</label><input type="number" id="fAge" value="7" /></div>
+            <div class="field"><label>មធ្យមភាគ (Mpa)</label><input type="number" step="0.01" id="fAvgMpa" /></div>
+            <div class="field"><label>%</label><input type="number" step="0.1" id="fPercent" /></div>
+            <div class="field"><label>ប្រភេទស៊ីម៉ងត៍</label><input id="fCementType" placeholder="Conch" /></div>
+            <div class="field"><label>ស៊ីម៉ង់ត៍ (kg)</label><input type="number" id="fMixCement" /></div>
+            <div class="field"><label>ថ្ម (Kg)</label><input type="number" id="fMixStone" /></div>
+            <div class="field"><label>ខ្សាច់ (Kg)</label><input type="number" id="fMixSand" /></div>
+            <div class="field"><label>ទឹក (Litre)</label><input type="number" id="fMixWater" /></div>
+            <div class="field"><label>បរិមាណ (ទឹកថ្នាំ)</label><input type="number" step="0.01" id="fMixAdmixtureQty" /></div>
+            <div class="field"><label>ឈ្មោះទឹកថ្នាំ</label><input id="fMixAdmixtureName" placeholder="G-230" /></div>
+            <div class="field"><label>Other</label><input id="fOther" placeholder="ការដ្ឋាន" /></div>
+          </div>
+
+          <div class="specimens-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong>ដុំតេស្ត (Loading Specimens — បើមានច្រើនដុំ Excel នឹង Auto-Merge ស្វ័យប្រវត្តិ)</strong>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" id="btnRecalcAvg">គណនាមធ្យមភាគ &amp; % ឡើងវិញ</button>
+                <button type="button" class="btn btn-sm btn-primary" id="btnAddSpecimen">+ បន្ថែមដុំតេស្ត</button>
+              </div>
+            </div>
+            <table class="specimens-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">ដុំទី</th>
+                  <th>Load (KN)</th>
+                  <th>Strength (Mpa)</th>
+                  <th style="width:70px;">លុប</th>
+                </tr>
+              </thead>
+              <tbody id="specimensTbody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="btn" id="btnApplyMixPreset">ផ្គូផ្គងសមាមាត្រ 1m³ តាមថ្នាក់កម្លាំង</button>
+            <button type="button" class="btn btn-success" id="btnSaveToReport">
+              បញ្ចូលទៅក្នុងតារាងរបាយការណ៍ Excel (Save to Report)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY EXCEL REPORT (EXACT ORIGINAL FORMAT + AUTO-MERGE + EXPORT) -->
+    <section id="tab-daily" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <div class="field" style="width:140px;"><label>ថ្ងៃទីលើក្បាលរបាយការណ៍</label><input id="mReportDate" /></div>
+            <div class="field" style="width:130px;"><label>សាខា</label><input id="mBranch" /></div>
+            <div class="field" style="width:95px;"><label>លេខកូដ</label><input id="mBranchCode" /></div>
+            <div class="field" style="width:200px;"><label>លេខកូដឯកសារយោង</label><input id="mRefCode" /></div>
+            <div class="field" style="width:155px;">
+              <label>ច្រោះតាមថ្ងៃ (Filter Date)</label>
+              <select id="filterDailyDate">
+                <option value="all">បង្ហាញទាំងអស់</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-success" id="btnExportDailyXlsx">ទាញយក Microsoft Excel (.xlsx)</button>
+            <button type="button" class="btn btn-primary" id="btnExportDailyPng">ទាញយកជារូបភាព (.png)</button>
+            <button type="button" class="btn btn-sm" id="btnRestoreSeed">ទិន្នន័យគំរូដើម</button>
+          </div>
+        </div>
+        <div class="alert alert-info" style="margin-top:0;">
+          ទម្រង់ខាងក្រោមរក្សារចនាសម្ព័ន្ធដូចដើម 100% — នៅពេលករណីតេស្តមួយមានដុំតេស្តច្រើន (២, ៣, ឬ ៦ ដុំ) ជួរឈរផ្សេងទៀតត្រូវបាន <strong>Auto-Merge Cell</strong> ស្វ័យប្រវត្តិទាំងលើអេក្រង់ និងក្នុងឯកសារ <code>.xlsx</code>។
+        </div>
+      </div>
+
+      <div class="report-scroll">
+        <div class="report-paper" id="reportPaper">
+          <div class="report-title-box" id="paperTitle">
+            របាយការណ៍នៃការធ្វើតេស្តសំណាកបេតុងថ្ងៃទី :11/11/26
+          </div>
+          <div class="report-meta-row">
+            <div class="report-meta-left">
+              <div id="paperBranch">សាខា: បាត់ដំបង</div>
+              <div id="paperCode">លេខកូដ: WH2</div>
+            </div>
+            <div class="report-meta-right" id="paperRef">
+              លេខកូដឯកសារយោង៖ CMP-RPT-WH2-2026-11
+            </div>
+          </div>
+
+          <table class="excel-table" id="dailyExcelTable">
+            <colgroup>
+              <col style="width:28px" />
+              <col style="width:62px" />
+              <col style="width:76px" />
+              <col style="width:52px" />
+              <col style="width:70px" />
+              <col style="width:82px" />
+              <col style="width:84px" />
+              <col style="width:68px" />
+              <col style="width:36px" />
+              <col style="width:46px" />
+              <col style="width:36px" />
+              <col style="width:52px" />
+              <col style="width:48px" />
+              <col style="width:52px" />
+              <col style="width:36px" />
+              <col style="width:52px" />
+              <col style="width:46px" />
+              <col style="width:40px" />
+              <col style="width:40px" />
+              <col style="width:40px" />
+              <col style="width:38px" />
+              <col style="width:44px" />
+              <col style="width:50px" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th rowspan="2">ល.រ</th>
+                <th rowspan="2">ថ្ងៃចាក់</th>
+                <th rowspan="2">ឈ្មោះអតិថិជន</th>
+                <th rowspan="2">លេខកូដ<br />ឡាបូ<br />Lab/026/00</th>
+                <th rowspan="2">ឈ្មោះទីផ្សារ</th>
+                <th rowspan="2">ទីតាំងចាក់</th>
+                <th rowspan="2">ប្រភេទសំណង់</th>
+                <th rowspan="2">ប្រភេទការងារ</th>
+                <th rowspan="2">ស្លាំ (Cm)</th>
+                <th rowspan="2">ថ្នាក់កម្លាំង/<br />កម្លាំង Mpa</th>
+                <th rowspan="2">អាយុកាល</th>
+                <th colspan="2">Loading</th>
+                <th rowspan="2">មធ្យមភាគ<br />(Mpa)</th>
+                <th rowspan="2">%</th>
+                <th rowspan="2">ប្រភេទ<br />ស៊ីម៉ងត៍</th>
+                <th colspan="6">សមាមាត្រលាយក្នុង1m3</th>
+                <th rowspan="2">Other</th>
+              </tr>
+              <tr>
+                <th>KN</th>
+                <th>Mpa</th>
+                <th>ស៊ីម៉ង់ត៍<br />(kg)</th>
+                <th>ថ្ម<br />(Kg)</th>
+                <th>ខ្សាច់<br />(Kg)</th>
+                <th>ទឹក<br />(Litre)</th>
+                <th>បរិមាណ</th>
+                <th>ឈ្មោះ<br />ទឹកថ្នាំ</th>
+              </tr>
+            </thead>
+            <tbody id="dailyReportTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WEEKLY & MONTHLY MANAGEMENT REPORTS -->
+    <section id="tab-management" class="tab-panel">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="toolbar" style="margin-bottom:0;">
+          <div class="toolbar-group">
+            <div class="field" style="width:180px;">
+              <label>ប្រភេទរបាយការណ៍</label>
+              <select id="mgmtPeriodType">
+                <option value="weekly">របាយការណ៍ប្រចាំសប្តាហ៍ (Weekly)</option>
+                <option value="monthly">របាយការណ៍ប្រចាំខែ (Monthly)</option>
+                <option value="all">ទិន្នន័យសរុបទាំងអស់ (All Time)</option>
+              </select>
+            </div>
+            <div class="field" style="width:200px;" id="mgmtPeriodSelectWrap">
+              <label>ជ្រើសរើសសប្តាហ៍ / ខែ</label>
+              <select id="mgmtPeriodValue"></select>
+            </div>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-success" id="btnExportMgmtXlsx">
+              ទាញយក Excel ជូនគណៈគ្រប់គ្រង (Multi-Sheet .xlsx)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-cards" id="mgmtKpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">សង្ខេបតាមថ្នាក់កម្លាំង (Strength Grade Breakdown)</div>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>ថ្នាក់កម្លាំង</th>
+                <th>ករណីតេស្ត</th>
+                <th>ដុំសំណាក</th>
+                <th>មធ្យមភាគ MPa</th>
+                <th>មធ្យមភាគ %</th>
+              </tr>
+            </thead>
+            <tbody id="mgmtGradeTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">សង្ខេបតាមឈ្មោះទីផ្សារ &amp; ប្រភេទស៊ីម៉ងត៍</div>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>ឈ្មោះទីផ្សារ</th>
+                <th>ករណីតេស្ត</th>
+                <th>ដុំសំណាក</th>
+                <th>មធ្យមភាគ %</th>
+                <th>វឌ្ឍនភាព</th>
+              </tr>
+            </thead>
+            <tbody id="mgmtSalesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">សង្ខេបតាមថ្ងៃនីមួយៗក្នុងគ្រានេះ (Daily Breakdown)</div>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>ថ្ងៃខែឆ្នាំ</th>
+              <th>ចំនួនករណីតេស្ត</th>
+              <th>ចំនួនដុំសំណាក</th>
+              <th>មធ្យមភាគ % កម្លាំង</th>
+            </tr>
+          </thead>
+          <tbody id="mgmtDailyTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: TELEGRAM EXCEL IMPORT, MIX RATIO PRESETS & API CODE -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">១. ភ្ជាប់ AI Vision API (សម្រាប់អានក្តារខៀនអក្សរខ្មែរ)</div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field">
+              <label>AI Provider</label>
+              <select id="sProvider">
+                <option value="gemini">Google Gemini Vision (ណែនាំសម្រាប់អក្សរខ្មែរ)</option>
+                <option value="openai">OpenAI Vision (GPT-4o)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Model Name</label>
+              <input id="sModel" placeholder="gemini-2.5-flash" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label>API Key (រក្សាទុកក្នុង Browser របស់អ្នកផ្ទាល់)</label>
+            <input type="password" id="sApiKey" placeholder="AIza... ឬ sk-..." />
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label>Backend API URL (ជម្រើសបន្ថែម ប្រសិនបើដំណើរការ Node Server ផ្ទាល់ខ្លួន)</label>
+            <input id="sBackendUrl" placeholder="http://localhost:3000 (ទុកទទេដើម្បីហៅ API ផ្ទាល់ពី Browser)" />
+          </div>
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-primary" id="btnSaveSettings">រក្សាទុកការកំណត់ API</button>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;" />
+
+          <div class="card-title">២. នាំចូល Excel ពី Telegram (សមាមាត្រលាយក្នុង 1m³)</div>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+            ទាញយក Excel ដែលគេផ្ញើក្នុង Telegram មកបញ្ចូលទីនេះ — ប្រព័ន្ធនឹងស្រង់យកសមាមាត្រ <code>ស៊ីម៉ង់ត៍, ថ្ម, ខ្សាច់, ទឹក, ទឹកថ្នាំ</code> ដោយស្វ័យប្រវត្តិតាមថ្នាក់កម្លាំង។
+          </p>
+          <input type="file" id="telegramExcelInput" accept=".xlsx,.xls,.csv" />
+          <div id="telegramImportResult"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>៣. បណ្ណាល័យសមាមាត្រលាយក្នុង 1m³ (Mix Ratio Presets)</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnAddMixRow">+ បន្ថែមថ្នាក់កម្លាំង</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="summary-table" id="mixPresetTable">
+              <thead>
+                <tr>
+                  <th>ថ្នាក់កម្លាំង</th>
+                  <th>ស៊ីម៉ងត៍</th>
+                  <th>ស៊ីម៉ង់ត៍ kg</th>
+                  <th>ថ្ម kg</th>
+                  <th>ខ្សាច់ kg</th>
+                  <th>ទឹក L</th>
+                  <th>បរិមាណ</th>
+                  <th>ទឹកថ្នាំ</th>
+                  <th>លុប</th>
+                </tr>
+              </thead>
+              <tbody id="mixPresetTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="card-title">
+          <span>៤. កូដ API សម្រាប់បោះរូបភាពក្តារខៀនទៅចាប់យកទិន្នន័យខ្មែរ &amp; បង្កើត Excel Auto-Merge</span>
+          <button type="button" class="btn btn-sm" id="btnCopyApiCode">ចម្លងកូដ API</button>
+        </div>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:0;">
+          កូដខាងក្រោមត្រូវបានបង្កើតរួចជាស្រេចនៅក្នុង <code>server.js</code> និង <code>lib/excelBuilder.js</code> នៃគម្រោងនេះ (អាចហៅ <code>POST /api/extract-whiteboard</code> និង <code>POST /api/export-excel</code>)៖
+        </p>
+        <div class="code-block" id="apiCodeDisplay"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="vendor/exceljs.min.js"></script>
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="lib/aiPrompt.js"></script>
+  <script src="lib/excelBuilder.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ai-pipeline.js"></script>
+  <script src="js/excel-export.js"></script>
+  <script src="js/image-export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
